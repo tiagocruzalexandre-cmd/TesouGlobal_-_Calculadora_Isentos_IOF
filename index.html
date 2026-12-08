@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesouraria Global · Calculadora de Rentabilidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --ink:#0B1F3A; --ink2:#3A4A63; --muted:#6B7689; --faint:#9AA3B2;
+  --line:#E3E6EC; --line2:#EEF0F4; --navy:#0B1F3A; --navy2:#163A6B; --steel:#4A6FA5; --teal:#16938A; --gold:#A8832E;
+  --good:#2E7D4F; --goodbg:#EAF4EE; --bad:#B3261E; --badbg:#FBECEA; --warn:#9A6B00; --warnbg:#FBF4E2;
+  --s1:#1F5596; --s2:#A8832E; --s3:#16938A; --s4:#C0583A; --s5:#5B7FD6; --s6:#9C4A7E;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num,td.n,th.n,.kpi-value,.tab-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+a{color:var(--s1)}
+/* Header */
+header.top{background:var(--navy);color:#fff;padding:26px 32px 22px;border-bottom:3px solid var(--gold)}
+.top-inner{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand-kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#C9D3E3;font-weight:500}
+h1{margin:0 0 4px;font-family:'Source Serif 4',Georgia,'Times New Roman',serif;font-size:32px;letter-spacing:.005em;font-weight:600;line-height:1.1}
+.subtitle{font-size:11.5px;color:#D9C48E;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+.hdr-meta{text-align:right;font-size:12.5px;color:#E3E8F0;line-height:1.6;font-weight:500}
+.hdr-meta span{color:#9FB0C8;font-weight:400;font-size:11.5px;letter-spacing:.06em}
+.serif,.card h3,.kpi-value,.print-title,#ovTitle,.imp-item .k,.imp-item h4,.insight h4{font-family:'Source Serif 4',Georgia,'Times New Roman',serif}
+.disclaimer{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px;padding:12px 18px;margin-bottom:16px;display:flex;gap:18px;align-items:baseline}
+.disclaimer .disc-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gold);white-space:nowrap}
+.disclaimer p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55}
+.disclaimer b{color:var(--ink);font-weight:600}
+main{max-width:1440px;margin:0 auto;padding:20px 32px 48px}
+/* Controls */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.controls{padding:18px 20px 14px;margin-bottom:18px}
+.controls-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+button.btn{font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:6px 11px;border-radius:4px;cursor:pointer;transition:all .12s}
+button.btn:hover{border-color:var(--steel);color:var(--navy)}
+button.btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+button.btn.primary{border-color:var(--navy);color:var(--navy);font-weight:600}
+.grid-ctrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 28px}
+.ctrl{display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.ctrl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctrl label{font-size:12px;color:var(--ink2);font-weight:500}
+.ctrl .in{display:flex;align-items:center;gap:4px}
+.ctrl input[type=number]{width:92px;font-family:inherit;font-size:13px;font-weight:600;color:var(--navy);border:1px solid var(--line);border-radius:4px;padding:3px 6px;text-align:right;background:#fff;font-variant-numeric:tabular-nums}
+.ctrl input[type=number]:focus{outline:none;border-color:var(--steel)}
+.ctrl .unit{font-size:11px;color:var(--muted);min-width:34px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--navy2) 0,var(--navy2) var(--p,50%),var(--line) var(--p,50%));border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-progress{height:3px;background:var(--navy2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--navy);margin-top:-5.5px;cursor:pointer;box-shadow:0 1px 2px rgba(11,31,58,.15)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--navy);cursor:pointer}
+.derived{margin-top:10px;font-size:12px;color:var(--muted);border-top:1px solid var(--line2);padding-top:10px;display:flex;gap:22px;flex-wrap:wrap}
+.derived b{color:var(--ink);font-weight:600}
+/* Tabs */
+nav.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{font-family:inherit;background:none;border:none;border-bottom:2px solid transparent;padding:11px 16px 10px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button .tn{font-size:10px;color:var(--faint);margin-right:6px;letter-spacing:.06em}
+nav.tabs button:hover{color:var(--navy)}
+nav.tabs button.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+nav.tabs button.active .tn{color:var(--gold)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.print-title{display:none}
+/* Layout */
+.row{display:grid;gap:16px;margin-bottom:16px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card h3{margin:0 0 3px;font-size:18px;font-weight:600;color:var(--navy);letter-spacing:-.005em}
+.card .cap{font-size:12px;color:var(--muted);margin:0 0 14px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-height:118px}
+.kpi-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.35}
+.kpi-value{font-size:30px;font-weight:500;color:var(--navy);letter-spacing:-.01em;line-height:1.15}
+.kpi-value small{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi-sub{font-size:12px;color:var(--ink2)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid}
+.status .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.st-good{color:var(--good);background:var(--goodbg);border-color:#BFDCC9}
+.st-warn{color:var(--warn);background:var(--warnbg);border-color:#EAD9A6}
+.st-bad{color:var(--bad);background:var(--badbg);border-color:#EDC3BF}
+.summary-band{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.exec-sum ul{margin:6px 0 0;padding-left:18px}
+.exec-sum li{margin:0 0 8px;color:var(--ink2)}
+.exec-sum li b{color:var(--ink);font-weight:600}
+.chart-box{position:relative;width:100%;height:380px}
+.chart-box.sm{height:280px}
+.chart-box.md{height:330px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid}
+.legend i.dash{border-top-style:dashed}
+.legend i.blk{width:12px;height:10px;border:none;border-radius:2px}
+/* Tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink);white-space:nowrap;background:#fff;position:sticky;top:0}
+table.t th.n,table.t td.n{text-align:right}
+table.t td{padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;color:var(--ink)}
+table.t tr:hover td{background:#F5F7FA}
+table.t tr.sel td{background:#EEF2F8}
+table.t tr.min td{box-shadow:inset 0 -1px 0 var(--gold)}
+table.t tr.min td:first-child{border-left:3px solid var(--gold)}
+table.t td.lbl{color:var(--ink2);font-weight:500}
+.bar-cell{position:relative}
+.bar-cell .bc{position:absolute;right:0;top:4px;bottom:4px;background:rgba(168,131,46,.16);border-radius:2px;z-index:0}
+.bar-cell span{position:relative;z-index:1}
+.tbl-scroll{max-height:620px;overflow:auto}
+/* Heatmap */
+table.hm{border-collapse:separate;border-spacing:2px;width:100%;font-size:11.5px}
+table.hm th{font-size:10.5px;color:var(--muted);font-weight:600;padding:4px 6px;text-align:center;white-space:nowrap}
+table.hm th.rh{text-align:right;padding-right:10px}
+table.hm td{text-align:center;padding:7px 4px;border-radius:2px;font-variant-numeric:tabular-nums;cursor:default;min-width:48px;white-space:nowrap}
+table.hm tr.cur th.rh{color:var(--navy);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex-wrap:wrap}
+.seg button{font-family:inherit;font-size:12px;border:none;background:#fff;color:var(--ink2);padding:6px 11px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.active{background:var(--navy);color:#fff}
+.hm-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:10px}
+.hm-legend .ramp{height:8px;width:180px;border-radius:2px}
+/* Insights */
+.tag{font-family:'IBM Plex Sans',sans-serif;display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:2px 7px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.tag.math{background:#E8EEF7;color:var(--navy2)}
+.tag.hyp{background:#F6F0E1;color:#7A5E1E}
+.insight{padding:14px 0;border-bottom:1px solid var(--line2)}
+.insight:last-child{border-bottom:none}
+.insight h4{margin:0 0 4px;font-size:15.5px;font-weight:600;color:var(--navy)}
+.insight p{margin:0;color:var(--ink2);font-size:13px}
+.imp{counter-reset:imp}
+.imp-item{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line2)}
+.imp-item:last-child{border-bottom:none}
+.imp-item .k{font-size:22px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.imp-item h4{margin:0 0 3px;font-size:15.5px;color:var(--navy)}
+.imp-item p{margin:0;font-size:13px;color:var(--ink2)}
+/* Methodology */
+.formula{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:12px;background:#F6F7F9;border:1px solid var(--line2);border-radius:4px;padding:10px 12px;margin:6px 0 12px;color:var(--navy);overflow-x:auto;white-space:pre-wrap}
+.meth h4{margin:16px 0 4px;font-size:13px;color:var(--navy)}
+.meth p,.meth li{color:var(--ink2);font-size:13px}
+.meth ul{padding-left:18px}
+.ok{color:var(--good);font-weight:600}.ko{color:var(--bad);font-weight:600}
+footer{max-width:1440px;margin:0 auto;padding:0 32px 32px;font-size:11px;color:var(--faint)}
+/* Tooltip for heatmap */
+#hmTip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(11,31,58,.12);z-index:50;display:none;min-width:180px}
+#hmTip b{color:var(--navy)}
+.inline-note{font-size:11.5px;color:var(--muted);margin-top:8px}
+.mini-ctrl .grid-ctrl{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.subhead{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:6px 0 8px}
+.via{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Responsive */
+@media (max-width:1100px){.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.c21{grid-template-columns:1fr}.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  #btnToggle{display:inline-block!important} .controls.collapsed .grid-ctrl,.controls.collapsed .btn-row{display:none}
+  header.top{padding:16px 18px 14px} h1{font-size:25px} .hdr-meta{text-align:left} .disclaimer{flex-direction:column;gap:4px} main{padding:14px 14px 32px}
+  .c2,.c3,.c4{grid-template-columns:1fr} .grid-ctrl{grid-template-columns:1fr}
+  .chart-box{height:300px}.chart-box.md{height:280px} .kpi{min-height:auto} .kpi-value{font-size:22px}
+  .card{padding:14px} footer{padding:0 14px 24px}
+}
+/* Print */
+@media print{
+  body{background:#fff;font-size:11px}
+  header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .controls .grid-ctrl,.controls .btn-row,nav.tabs,.no-print{display:none!important}
+  .tab-panel{display:block!important;page-break-before:always}
+  .tab-panel:first-of-type{page-break-before:auto}
+  .print-title{display:block;font-size:16px;font-weight:700;color:var(--navy);margin:0 0 10px;border-bottom:2px solid var(--gold);padding-bottom:4px}
+  .card,.panel{break-inside:avoid;border-color:#ddd}
+  .tbl-scroll{max-height:none;overflow:visible}
+  main{padding:10px}
+  .chart-box{height:300px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* Hero / solver */
+.hero{padding:22px 24px 16px;margin-bottom:20px;border-top:3px solid var(--navy)}
+.hero-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.hero-title{font-family:'Source Serif 4',Georgia,serif;font-size:27px;font-weight:600;color:var(--navy);margin:4px 0 6px;letter-spacing:-.005em}
+.hero-lede{margin:0;color:var(--ink2);font-size:14px;max-width:760px}
+.hero-lede b{color:var(--ink)}
+.hero-margin{text-align:right;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.solver{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px}
+.sv{border:1px solid var(--line);border-radius:5px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:3px}
+.sv.main{background:var(--navy);border-color:var(--navy);color:#fff}
+.sv-k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sv-label{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;line-height:1.35;min-height:32px}
+.sv.main .sv-label{color:#D5DCE8}
+.sv-value{font-family:'Source Serif 4',Georgia,serif;font-size:30px;font-weight:500;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.sv.main .sv-value{color:#fff;font-size:40px}
+.sv-value small{font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--muted);margin-left:4px;font-weight:500}
+.sv.main .sv-value small{color:#AFC0D8}
+.sv-in{font-size:11px;color:var(--muted)}
+.sv.main .sv-in{color:#9FB0C8}
+.sv-sub{font-size:12px;color:var(--ink2)}
+.sv.main .sv-sub{color:#E8CF8F}
+.hero-check{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.hero-check span:first-child{color:var(--muted);margin-right:6px}
+.hero-check .sep{color:var(--faint);margin:0 8px}
+.hero-check b{color:var(--ink);font-weight:600}
+@media (max-width:1100px){.solver{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.solver{grid-template-columns:1fr}.hero{padding:16px}.hero-title{font-size:22px}.hero-margin,#heroStatus .section-label{text-align:left!important}.sv.main .sv-value{font-size:34px}}
+@media print{.hero{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Tesouraria Global</h1>
+      <div class="subtitle">Calculadora de Rentabilidade</div>
+    </div>
+    <div class="hdr-meta">IOF sobre LCI, LCA e LIG · visão do investidor<br><span>Simulação · cenário hipotético</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="disclaimer" role="note">
+    <div class="disc-label">Aviso importante</div>
+    <p>Esta análise <b>não contempla outros custos</b> — operacionais, de distribuição, de custódia, regulatórios, contribuição ao FGC ou demais tributos — e destina-se <b>exclusivamente a compreender possíveis impactos de uma mudança tributária sobre os títulos isentos</b> (LCI, LCA e LIG). A incidência de IOF é um cenário hipotético e não reflete a legislação vigente. Não constitui recomendação de investimento, nem opinião legal ou tributária.</p>
+  </section>
+
+  <section class="panel controls" id="controls">
+    <div class="controls-head">
+      <div class="section-label">Parâmetros <button class="btn" id="btnToggle" style="margin-left:8px;display:none">Ocultar</button></div>
+      <div class="btn-row">
+        <span class="section-label" style="align-self:center;margin-right:4px">Selic</span>
+        <button class="btn sc" data-selic="7">Baixa · 7%</button>
+        <button class="btn sc" data-selic="10">Intermediária · 10%</button>
+        <button class="btn sc" data-selic="13.75">Elevada · 13,75%</button>
+        <button class="btn sc" data-selic="17">Restritiva · 17%</button>
+        <button class="btn primary" id="btnReset">Restaurar premissas</button>
+        <button class="btn" id="btnPrint">Imprimir / PDF</button>
+      </div>
+    </div>
+    <div class="grid-ctrl" id="ctrlGrid"></div>
+    <div class="derived" id="derived"></div>
+  </section>
+
+  <!-- HEADLINE: SOLVER -->
+  <section class="panel hero" id="hero">
+    <div class="hero-head">
+      <div>
+        <div class="section-label">Solucionador de indiferença</div>
+        <h2 class="hero-title">Equilíbrio de indiferença com IOF</h2>
+        <p class="hero-lede" id="heroLede"></p>
+      </div>
+      <div id="heroStatus"></div>
+    </div>
+    <div class="solver" id="solver"></div>
+    <div class="hero-check" id="heroCheck"></div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="t1" class="active"><span class="tn">01</span>Equivalência e Indiferença</button>
+    <button data-tab="t2"><span class="tn">02</span>Sensibilidade</button>
+    <button data-tab="t3"><span class="tn">03</span>Resultado do Investidor</button>
+    <button data-tab="t4"><span class="tn">04</span>Metodologia</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="tab-panel active" id="t1">
+    <div class="print-title">01 · Equivalência Tributária e Indiferença</div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Estrutura a termo da taxa de indiferença</h3>
+      <p class="cap">Taxa do título isento (% do CDI) que iguala o saldo líquido do CDB, para o mesmo desembolso inicial. Sombreado: comparação entre a taxa ofertada e a taxa de indiferença com IOF.</p>
+      <div class="legend">
+        <span><i style="border-color:var(--s1)"></i>Indiferença com IOF</span>
+        <span><i style="border-color:var(--s3)"></i>Indiferença sem IOF</span>
+        <span><i style="border-color:var(--s2)"></i>CDB de referência</span>
+        <span><i class="dash" style="border-color:var(--s6)"></i>Taxa ofertada no isento</span>
+        <span><i class="dash" style="border-color:#8A94A6"></i>100% do CDI</span>
+        <span><i class="blk" style="background:rgba(46,125,79,.12)"></i>Isento com IOF supera o CDB</span>
+        <span><i class="blk" style="background:rgba(179,38,30,.10)"></i>CDB supera o isento com IOF</span>
+      </div>
+      <div class="chart-box"><canvas id="chEq"></canvas></div>
+      <div class="inline-note" id="eqNote"></div>
+    </div>
+    <div class="row c21">
+      <div class="card">
+        <h3>Acréscimo de taxa exigido pelo IOF</h3>
+        <p class="cap">Diferença entre as taxas de indiferença com e sem IOF, em pontos percentuais do CDI, por prazo.</p>
+        <div class="chart-box md"><canvas id="chDelta"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Pontos notáveis da curva</h3>
+        <p class="cap">Busca contínua, passo de 0,01 ano.</p>
+        <div class="tbl-wrap"><table class="t" id="notable"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h3 id="cmpTitle">Comparativo lado a lado</h3><p class="cap" id="cmpCap"></p></div>
+        <button class="btn no-print" data-csv="tblCmp">Exportar CSV</button>
+      </div>
+      <div class="tbl-wrap tbl-scroll" style="max-height:520px"><table class="t" id="tblCmp"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="tab-panel" id="t2">
+    <div class="print-title">02 · Análise de Sensibilidade</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div><h3>Matriz de sensibilidade · Selic × prazo</h3><p class="cap" id="hmCap"></p></div>
+        <div class="via no-print">
+          <div class="seg" id="hmSeg">
+            <button data-m="pIOF" class="active">Indiferença com IOF</button>
+            <button data-m="dp">Acréscimo (p.p.)</button>
+            <button data-m="mg">Margem da taxa ofertada (p.p.)</button>
+          </div>
+          <button class="btn" data-csv="hm">CSV</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="hm" id="hm"></table></div>
+      <div class="hm-legend" id="hmLegend"></div>
+    </div>
+    <div class="row c2">
+      <div class="card">
+        <h3>Indiferença com IOF por nível de Selic</h3>
+        <p class="cap">Juros mais altos diluem o IOF ao longo do prazo e deslocam a curva para baixo.</p>
+        <div class="legend" id="lgSelic"></div>
+        <div class="chart-box md"><canvas id="chSelic"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Indiferença por alíquota de IOF</h3>
+        <p class="cap">Alíquotas de 0% a 10%, demais premissas constantes.</p>
+        <div class="legend" id="lgIof"></div>
+        <div class="chart-box md"><canvas id="chIof"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h3>Alíquota de IOF · taxas de indiferença por prazo</h3><p class="cap">% do CDI. Verde: abaixo do CDB de referência; vermelho: acima.</p></div><button class="btn no-print" data-csv="tblIof">Exportar CSV</button></div>
+      <div class="tbl-wrap"><table class="t" id="tblIof"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="tab-panel" id="t3">
+    <div class="print-title">03 · Resultado do Investidor</div>
+    <div class="row c3" id="invKpis"></div>
+    <div class="row c2">
+      <div class="card">
+        <h3>Evolução patrimonial líquida</h3>
+        <p class="cap" id="invEvoCap"></p>
+        <div class="legend">
+          <span><i style="border-color:var(--s2)"></i>CDB (líquido de IR no resgate)</span>
+          <span><i style="border-color:var(--s3)"></i>Isento sem IOF</span>
+          <span><i style="border-color:var(--s1)"></i>Isento com IOF</span>
+        </div>
+        <div class="chart-box md"><canvas id="chEvo"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Decomposição do diferencial · CDB → isento com IOF</h3>
+        <p class="cap" id="wfCap"></p>
+        <div class="chart-box md"><canvas id="chWf"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h3>Comparativo no vencimento</h3><p class="cap">Desembolso de R$ 10.000 nos três instrumentos. Títulos isentos remunerados à taxa ofertada.</p></div><button class="btn no-print" data-csv="tblInv">Exportar CSV</button></div>
+      <div class="tbl-wrap"><table class="t" id="tblInv"></table></div>
+      <div class="inline-note" id="wfNote"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section class="tab-panel" id="t4">
+    <div class="print-title">04 · Metodologia</div>
+    <div class="row c2">
+      <div class="card meth">
+        <h3>Premissas e convenções</h3>
+        <ul>
+          <li>CDI = Selic − 0,10 p.p. Capitalização diária em base 252 dias úteis; sem fluxos intermediários.</li>
+          <li>Prazo de <i>T</i> anos ⇒ <i>n</i> = 252·<i>T</i> dias úteis.</li>
+          <li><b>Dias corridos para o IR:</b> <i>T</i> × 365. Até 180 dias 22,5%; 181–360 dias 20%; 361–720 dias 17,5%; acima de 720 dias 15%. Logo, 1 ano ⇒ 17,5% e 2 anos ⇒ 15%. A troca de faixa em <i>T</i> = 720/365 ≈ 1,973 ano gera um degrau na curva.</li>
+          <li>IOF hipotético: alíquota <i>i</i> sobre o principal, paga pelo investidor na aquisição, adicional ao valor investido. Desembolso <i>W</i> ⇒ principal = <i>W</i>/(1+<i>i</i>).</li>
+          <li>IR do CDB apenas sobre o rendimento, no resgate.</li>
+          <li>Taxas anuais por capitalização composta: (1 + p·d)<sup>252</sup> − 1.</li>
+          <li>Base de cálculo em reais: R$ 10.000.</li>
+        </ul>
+        <h4>Relações fundamentais</h4>
+        <div class="formula">d      = (1 + CDI)^(1/252) − 1
+G(p)   = (1 + p · d)^n
+L_CDB  = 1 + (G(p_CDB) − 1) · (1 − IR)
+p_0    = [ L_CDB^(1/n) − 1 ] / d
+p_IOF  = [ (L_CDB · (1 + IOF))^(1/n) − 1 ] / d
+Δp     = p_IOF − p_0</div>
+        <h4>Solucionador de indiferença</h4>
+        <div class="formula">1. Taxa de indiferença do isento:  p_IOF  (acima)
+2. CDB equivalente à taxa ofertada x:
+   F = G(x) / (1 + IOF)
+   G* = 1 + (F − 1) / (1 − IR)
+   p_CDB* = [ G*^(1/n) − 1 ] / d
+3. IOF de equilíbrio:  IOF* = G(x) / L_CDB − 1
+4. Prazo de equilíbrio: T* tal que p_IOF(T*) = x   (busca em 1–30 anos)</div>
+        <p>As quatro soluções descrevem o mesmo ponto de equilíbrio, cada uma isolando uma variável. No equilíbrio, o saldo líquido do isento com IOF é igual ao do CDB.</p>
+      </div>
+      <div class="card meth">
+        <h3>Decomposição do diferencial (gráfico de cascata)</h3>
+        <p>Desembolso <i>W</i>; g = G_CDB<sup>1/T</sup> − 1; τ = alíquota de IR no prazo; G_X = fator do isento à taxa ofertada.</p>
+        <div class="formula">Início   CDB líquido               = W·[1 + (G_CDB − 1)(1 − τ)]
+(−) Diferimento tributário do CDB  = CDB líquido − W·(1 + g(1 − τ))^T
+(+) Benefício da isenção (linear)  = W · g · τ · T
+(+) Capitalização composta         = W·G_CDB − W·(1+g(1−τ))^T − W·g·τ·T
+(±) Diferencial de taxa ofertada   = W·(G_X − G_CDB)
+(−) Custo inicial do IOF           = W · i/(1+i)
+(−) Custo de oportunidade do IOF   = W · i/(1+i) · (G_X − 1)
+Fim      Isento com IOF líquido    = W · G_X / (1 + i)</div>
+        <p>A soma é exata. O diferimento é medido contra um CDB hipoteticamente tributado todo ano à mesma alíquota.</p>
+        <h4>Validação numérica</h4>
+        <p>CDI 13,65%, CDB a 110% do CDI, IOF 5%, calculado em tempo real.</p>
+        <div class="tbl-wrap"><table class="t" id="tblVal"></table></div>
+        <div class="inline-note" id="valMin"></div>
+        <h4>Limitações</h4>
+        <ul>
+          <li>Não considera FGC, carências mínimas de LCI/LCA/LIG, marcação a mercado, risco de crédito ou liquidez secundária.</li>
+          <li>Não considera custos operacionais, de distribuição ou de custódia.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Tesouraria Global · Calculadora de Rentabilidade · Ferramenta de simulação. Cálculos executados integralmente no navegador. Cenário de IOF hipotético; não constitui recomendação de investimento ou opinião legal/tributária.</footer>
+<div id="hmTip"></div>
+
+<script>
+(function(){
+'use strict';
+var DEF = {selic:13.75, spread:10, pcdb:110, iof:5, prazo:5, pex:105, valor:10000};
+var S = JSON.parse(JSON.stringify(DEF));
+var COL = {s1:'#1F5596', s2:'#A8832E', s3:'#16938A', s4:'#C0583A', s5:'#5B7FD6', s6:'#9C4A7E',
+  navy:'#0B1F3A', grid:'#EEF0F4', axis:'#6B7689', ref:'#8A94A6', good:'#2E7D4F', bad:'#B3261E'};
+var SERIES6 = [COL.s1, COL.s2, COL.s3, COL.s4, COL.s5, COL.s6];
+var CTRLS = [
+  {k:'selic', l:'Taxa Selic', min:4, max:20, step:0.05, u:'% a.a.', dec:2},
+  {k:'pcdb', l:'Remuneração do CDB', min:80, max:140, step:0.5, u:'% CDI', dec:1},
+  {k:'iof', l:'Alíquota hipotética de IOF', min:0, max:10, step:0.1, u:'%', dec:1},
+  {k:'prazo', l:'Prazo de investimento', min:1, max:30, step:1, u:'anos', dec:0},
+  {k:'pex', l:'Taxa ofertada no título isento', min:70, max:150, step:0.5, u:'% CDI', dec:1}
+];
+
+/* ---------- format ---------- */
+var nf = {};
+function fmt(x, dec){ if(!isFinite(x)) return '—'; var k='d'+dec; if(!nf[k]) nf[k]=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); return nf[k].format(x); }
+function pct(x, dec){ return fmt(x*100, dec==null?2:dec)+'%'; }
+function cdiP(x, dec){ return fmt(x*100, dec==null?2:dec)+'% CDI'; }
+function brl(x){ return (x<0?'−':'')+'R$ '+fmt(Math.abs(x),0); }
+function sgn(x, s){ return (x>0?'+':x<0?'−':'')+s; }
+function yrs(t){ return fmt(t, Math.abs(t-Math.round(t))<1e-9?0:2)+(Math.abs(t-1)<1e-9?' ano':' anos'); }
+
+/* ---------- engine ---------- */
+function mk(selic, spreadBps, pcdbPct, iofPct){
+  var cdi = selic/100 - spreadBps/10000;
+  var d = Math.pow(1+cdi, 1/252) - 1;
+  var pc = pcdbPct/100, i = iofPct/100;
+  var E = {cdi:cdi, d:d, pc:pc, i:i};
+  E.ir = function(T){ var dc = T*365; return dc<=180+1e-6 ? .225 : dc<=360+1e-6 ? .20 : dc<=720+1e-6 ? .175 : .15; };
+  E.G = function(p, T){ return Math.pow(1+p*d, 252*T); };
+  E.L = function(T){ var G=E.G(pc,T); return 1+(G-1)*(1-E.ir(T)); };
+  E.p0 = function(T){ var n=252*T; return (Math.pow(E.L(T),1/n)-1)/d; };
+  E.pI = function(T, iof){ var ii = iof==null?i:iof; var n=252*T; return (Math.pow(E.L(T)*(1+ii),1/n)-1)/d; };
+  E.ac = function(p){ return Math.pow(1+p*d,252)-1; };
+  E.min = function(iof){ var best={t:1,p:Infinity}; for(var k=100;k<=3000;k++){ var t=k/100, v=E.pI(t,iof); if(v<best.p){best={t:t,p:v};} }
+    var a=Math.max(1,best.t-0.01), b=Math.min(30,best.t+0.01); for(var j=0;j<=200;j++){ var t2=a+(b-a)*j/200, v2=E.pI(t2,iof); if(v2<best.p) best={t:t2,p:v2}; } return best; };
+  /* solver */
+  E.cdbEq = function(x, T){ var n=252*T, F=E.G(x,T)/(1+i), Gs=1+(F-1)/(1-E.ir(T)); return Gs>0 ? (Math.pow(Gs,1/n)-1)/d : NaN; };
+  E.iofEq = function(x, T){ return E.G(x,T)/E.L(T) - 1; };
+  return E;
+}
+function curE(){ return mk(S.selic, S.spread, S.pcdb, S.iof); }
+function crossings(f, level){
+  var out=[], prev=f(1)-level, h=0.01;
+  for(var k=101;k<=3000;k++){ var t=k/100, v=f(t)-level;
+    if((prev>0 && v<=0) || (prev<=0 && v>0)){
+      var a=t-h, b=t, fa=prev; for(var j=0;j<40;j++){ var m=(a+b)/2, fm=f(m)-level; if((fa>0)===(fm>0)){a=m;fa=fm;} else b=m; }
+      out.push({t:(a+b)/2, dir: v<=0 ? 'down':'up'});
+    }
+    prev=v; }
+  return out;
+}
+
+/* ---------- controls ---------- */
+function buildCtrls(host, list){
+  list.forEach(function(c){
+    var w=document.createElement('div'); w.className='ctrl';
+    w.innerHTML='<div class="ctrl-top"><label for="r_'+c.k+'">'+c.l+'</label><div class="in"><input type="number" id="n_'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'"><span class="unit">'+c.u+'</span></div></div>'+
+      '<input type="range" id="r_'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" aria-label="'+c.l+'">';
+    host.appendChild(w);
+    var r=w.querySelector('input[type=range]'), n=w.querySelector('input[type=number]');
+    r.addEventListener('input', function(){ S[c.k]=+r.value; n.value=S[c.k].toFixed(c.dec); paint(r); markScen(); schedule(); });
+    n.addEventListener('change', function(){ var v=parseFloat(String(n.value).replace(',','.')); if(!isFinite(v)) v=S[c.k]; v=Math.min(c.max,Math.max(c.min,v)); S[c.k]=v; n.value=v.toFixed(c.dec); r.value=v; paint(r); markScen(); schedule(); });
+    c.r=r; c.n=n;
+  });
+}
+function paint(r){ var p=(r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p', p+'%'); }
+function syncCtrls(){ CTRLS.forEach(function(c){ c.r.value=S[c.k]; c.n.value=(+S[c.k]).toFixed(c.dec); paint(c.r); }); markScen(); }
+function markScen(){ document.querySelectorAll('.sc').forEach(function(b){ b.classList.toggle('active', Math.abs(+b.dataset.selic - S.selic)<1e-9); }); }
+var pending=false;
+function schedule(){ if(pending) return; pending=true; (window.requestAnimationFrame||setTimeout)(function(){ pending=false; render(); }); }
+
+/* ---------- charts ---------- */
+var charts={};
+var PF='"IBM Plex Sans", sans-serif';
+if(window.Chart){
+  Chart.defaults.font.family="'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  Chart.defaults.font.size=11; Chart.defaults.color=COL.axis; Chart.defaults.animation=false;
+  Chart.defaults.plugins.legend.display=false;
+  var tt=Chart.defaults.plugins.tooltip;
+  tt.backgroundColor='#FFFFFF'; tt.titleColor=COL.navy; tt.bodyColor='#3A4A63'; tt.borderColor='#D9DEE6'; tt.borderWidth=1; tt.padding=10; tt.boxPadding=4; tt.titleFont={weight:'600'}; tt.usePointStyle=true;
+  Chart.register({id:'regions', beforeDatasetsDraw:function(ch){ var o=ch.options.plugins.regions; if(!o) return; var ca=ch.chartArea, xs=ch.scales.x, c=ch.ctx; c.save();
+      (o.ranges||[]).forEach(function(r){ var x0=Math.max(ca.left,xs.getPixelForValue(r.x0)), x1=Math.min(ca.right,xs.getPixelForValue(r.x1)); if(x1<=x0) return; c.fillStyle=r.color; c.fillRect(x0,ca.top,x1-x0,ca.bottom-ca.top);
+        if(r.label && x1-x0>150){ c.fillStyle=r.lc; c.font='600 10px '+PF; c.textAlign='center'; c.fillText(r.label,(x0+x1)/2,ca.top+13); } });
+      (o.vlines||[]).forEach(function(v){ var x=xs.getPixelForValue(v.x); if(x<ca.left||x>ca.right) return; c.strokeStyle=v.color; c.setLineDash(v.dash||[3,3]); c.lineWidth=1; c.beginPath(); c.moveTo(x,ca.top); c.lineTo(x,ca.bottom); c.stroke(); c.setLineDash([]); if(v.label){ c.fillStyle=v.color; c.font='500 10px '+PF; var nr=x>ca.right-110; c.textAlign=nr?'right':'left'; c.fillText(v.label,nr?x-4:x+4,ca.bottom-6);} });
+      c.restore(); },
+    afterDatasetsDraw:function(ch){ var o=ch.options.plugins.regions; if(!o||!o.notes) return; var c=ch.ctx, ca=ch.chartArea; c.save(); o.notes.forEach(function(nt){ var x=ch.scales.x.getPixelForValue(nt.x), y=ch.scales.y.getPixelForValue(nt.y); if(x<ca.left||x>ca.right||y<ca.top||y>ca.bottom) return; c.font='600 10.5px '+PF; c.fillStyle=nt.color||COL.navy; c.textAlign=nt.align||'center'; c.fillText(nt.text, x+(nt.dx||0), y+(nt.dy||-12)); }); c.restore(); }});
+}
+function linOpts(yTitle, xTitle, extra){
+  var o={responsive:true, maintainAspectRatio:false, interaction:{mode:'nearest', axis:'x', intersect:false}, plugins:{tooltip:{}},
+    scales:{x:{type:'linear', title:{display:!!xTitle, text:xTitle}, grid:{color:COL.grid, drawTicks:false}, border:{color:'#C8CED8'}, ticks:{padding:6}},
+            y:{title:{display:!!yTitle, text:yTitle}, grid:{color:COL.grid, drawTicks:false}, border:{display:false}, ticks:{padding:6}}}};
+  if(extra){ if(extra.plugins) o.plugins=extra.plugins; if(extra.x) Object.keys(extra.x).forEach(function(k){o.scales.x[k]=extra.x[k];}); if(extra.y) Object.keys(extra.y).forEach(function(k){o.scales.y[k]=extra.y[k];}); }
+  return o;
+}
+function line(label, data, color, opt){ var d={label:label, data:data, borderColor:color, backgroundColor:color, borderWidth:2, pointRadius:0, pointHoverRadius:4, pointHitRadius:8, tension:0, parsing:false, spanGaps:false};
+  if(opt) Object.keys(opt).forEach(function(k){ d[k]=opt[k]; }); return d; }
+function makeChart(id, cfg){ if(!window.Chart) return null; if(charts[id]){ charts[id].data=cfg.data; charts[id].options=cfg.options; charts[id].update('none'); return charts[id]; }
+  var el=document.getElementById(id); if(!el) return null; charts[id]=new Chart(el.getContext('2d'), cfg); return charts[id]; }
+function curve(f, step){ var pts=[], h=step||0.05, brk=720/365; for(var t=1; t<=30+1e-9; t+=h){ var tt2=Math.round(t*1000)/1000; if(tt2>brk && pts.length && pts[pts.length-1].x<=brk){ pts.push({x:brk, y:f(brk)}); pts.push({x:brk+1e-6, y:null}); pts.push({x:brk+1e-6, y:f(brk+1e-6)}); } pts.push({x:tt2, y:f(tt2)}); } return pts; }
+function hline(label, y, color, opt){ return line(label, [{x:1,y:y},{x:30,y:y}], color, Object.assign({pointHitRadius:0}, opt||{})); }
+var pctTick=function(v){return v+'%';};
+
+/* ---------- render ---------- */
+var hmMetric='pIOF', lastCSV={};
+function render(){
+  var E=curE(), T=S.prazo, W=S.valor, x=S.pex/100;
+  var p0=E.p0(T), pI=E.pI(T), dp=pI-p0, mn=E.min(), irT=E.ir(T);
+  var cdbStar=E.cdbEq(x,T), iofStar=E.iofEq(x,T);
+  var crX=crossings(function(t){return E.pI(t);}, x);
+  var crC=crossings(function(t){return E.pI(t);}, E.pc);
+  var margin=(x-pI)*100;
+
+  document.getElementById('derived').innerHTML='CDI <b class="num">'+pct(E.cdi)+' a.a.</b> (Selic − 0,10 p.p.)'+
+    '<span>CDB efetivo <b class="num">'+pct(E.ac(E.pc))+' a.a.</b></span><span>IR do CDB no prazo <b class="num">'+pct(irT,1)+'</b> ('+fmt(T*365,0)+' dias corridos)</span><span>Base de cálculo <b class="num">R$ 10.000</b></span>';
+
+  /* ===== HERO / SOLVER ===== */
+  document.getElementById('heroLede').innerHTML='Para igualar o CDB a <b>'+fmt(S.pcdb,1)+'% do CDI</b> em <b>'+yrs(T)+'</b>, com IOF de <b>'+fmt(S.iof,1)+'%</b> na aquisição, o título isento precisa pagar <b>'+cdiP(pI)+'</b>. Sem IOF, bastariam '+cdiP(p0)+'.';
+  var st = margin>0.25 ? ['st-good','Isento com IOF supera o CDB'] : margin>=-0.25 ? ['st-warn','Indiferente'] : ['st-bad','CDB supera o isento com IOF'];
+  document.getElementById('heroStatus').innerHTML='<div class="section-label" style="text-align:right;margin-bottom:6px">Taxa ofertada '+fmt(S.pex,1)+'% CDI</div><span class="status '+st[0]+'"><span class="dot"></span>'+st[1]+'</span><div class="hero-margin">'+sgn(margin,fmt(Math.abs(margin),2))+' p.p. vs indiferença</div>';
+  var prazoTxt, prazoSub;
+  if(crX.length){ prazoTxt=crX.map(function(c){return fmt(c.t,2);}).join(' e ')+'<small>anos</small>';
+    var seg=[], st0=E.pI(1)<=x?1:null; crX.forEach(function(c){ if(c.dir==='down') st0=c.t; else { seg.push([st0,c.t]); st0=null; } }); if(st0!=null) seg.push([st0,30]);
+    prazoSub='Isento a '+fmt(S.pex,1)+'% supera o CDB '+seg.map(function(g){return 'entre '+fmt(g[0],g[0]%1?2:0)+' e '+fmt(g[1],g[1]%1?2:0)+' anos';}).join(' e '); }
+  else if(E.pI(1)<=x){ prazoTxt='Todo o horizonte'; prazoSub='Taxa ofertada acima da indiferença de 1 a 30 anos'; }
+  else { prazoTxt='Sem equilíbrio'; prazoSub='Taxa ofertada abaixo do mínimo da curva ('+cdiP(mn.p)+')'; }
+  var tiles=[
+    ['main','Taxa de indiferença do isento com IOF', fmt(pI*100,2)+'<small>% CDI</small>', 'Dados: CDB '+fmt(S.pcdb,1)+'% · IOF '+fmt(S.iof,1)+'% · '+yrs(T), 'Acréscimo de '+fmt(dp*100,2)+' p.p. vs sem IOF'],
+    ['','CDB equivalente à taxa ofertada', isFinite(cdbStar)?fmt(cdbStar*100,2)+'<small>% CDI</small>':'—', 'Dados: isento '+fmt(S.pex,1)+'% · IOF '+fmt(S.iof,1)+'% · '+yrs(T), 'CDB que entrega o mesmo líquido do isento'],
+    ['','IOF de equilíbrio', fmt(iofStar*100,2)+'<small>%</small>', 'Dados: isento '+fmt(S.pex,1)+'% · CDB '+fmt(S.pcdb,1)+'% · '+yrs(T), iofStar<0?'Isento perde para o CDB mesmo sem IOF':'Alíquota máxima que mantém a indiferença'],
+    ['','Prazo de equilíbrio', prazoTxt, 'Dados: isento '+fmt(S.pex,1)+'% · CDB '+fmt(S.pcdb,1)+'% · IOF '+fmt(S.iof,1)+'%', prazoSub]
+  ];
+  document.getElementById('solver').innerHTML=tiles.map(function(t){ return '<div class="sv '+t[0]+'"><div class="sv-k">Resolve para</div><div class="sv-label">'+t[1]+'</div><div class="sv-value">'+t[2]+'</div><div class="sv-in">'+t[3]+'</div><div class="sv-sub">'+t[4]+'</div></div>'; }).join('');
+  var Lnet=W*E.L(T), XIOF=W*E.G(pI,T)/(1+E.i);
+  document.getElementById('heroCheck').innerHTML='<span>Verificação em '+yrs(T)+', R$ 10.000:</span> CDB líquido <b>'+brl(Lnet)+'</b> = isento com IOF a '+cdiP(pI)+' <b>'+brl(XIOF)+'</b>'+
+    '<span class="sep">·</span>Mínimo da curva: <b>'+cdiP(mn.p)+'</b> em <b>'+fmt(mn.t,2)+' anos</b>'+
+    '<span class="sep">·</span>Indiferença abaixo do CDB '+(crC.length? (E.pI(1)<=E.pc?'desde 1 ano':'a partir de <b>'+fmt(crC[0].t,2)+' anos</b>') : (mn.p<=E.pc?'em todo o horizonte':'em nenhum prazo'));
+
+  /* ===== TAB 1 ===== */
+  var cI=curve(function(t){return E.pI(t)*100;}), c0=curve(function(t){return E.p0(t)*100;});
+  var ranges=[], t0=1, win=x>=E.pI(1);
+  crX.forEach(function(c){ ranges.push({x0:t0,x1:c.t,win:win}); t0=c.t; win=!win; }); ranges.push({x0:t0,x1:30,win:win});
+  var rr=ranges.map(function(r){ return {x0:r.x0,x1:r.x1,color:r.win?'rgba(46,125,79,.08)':'rgba(179,38,30,.06)', label:r.win?'ISENTO COM IOF SUPERA O CDB':'CDB SUPERA O ISENTO COM IOF', lc:r.win?'rgba(46,125,79,.8)':'rgba(179,38,30,.7)'}; });
+  var ymin=Math.floor(Math.min(90, E.p0(1)*100-2, E.pc*100-5, S.pex-5)/5)*5;
+  var yTop=Math.min(Math.ceil(Math.max(E.pI(1)*100+2, E.pc*100+5, S.pex+5)/5)*5, 220);
+  makeChart('chEq',{type:'line', data:{datasets:[
+      line('Indiferença com IOF', cI, COL.s1, {borderWidth:2.25}),
+      line('Indiferença sem IOF', c0, COL.s3),
+      hline('CDB de referência', E.pc*100, COL.s2, {borderWidth:1.75}),
+      hline('Taxa ofertada', S.pex, COL.s6, {borderWidth:1.5, borderDash:[6,4]}),
+      hline('100% do CDI', 100, COL.ref, {borderWidth:1.25, borderDash:[3,4]}),
+      line('Mínimo com IOF', [{x:mn.t,y:mn.p*100}], COL.navy, {showLine:false, pointRadius:6, pointHoverRadius:7, pointBackgroundColor:'#fff', pointBorderWidth:2.5, pointBorderColor:COL.navy}),
+      line('Prazo de equilíbrio', crX.map(function(c){return {x:c.t,y:S.pex};}), COL.s6, {showLine:false, pointRadius:6, pointStyle:'rectRot', pointBackgroundColor:'#fff', pointBorderWidth:2}),
+      line('Cruzamento com CDB', crC.map(function(c){return {x:c.t,y:E.pc*100};}), COL.s2, {showLine:false, pointRadius:5, pointStyle:'rectRot', pointBackgroundColor:'#fff', pointBorderWidth:2})
+    ]},
+    options:linOpts('Taxa do título isento (% do CDI)','Prazo (anos)',{plugins:{
+      tooltip:{filter:function(it){return it.parsed.y!=null;}, callbacks:{title:function(it){var t=it[0].parsed.x; return 'Prazo '+yrs(t)+' · IR do CDB '+pct(E.ir(t),1);}, label:function(c){return ' '+c.dataset.label+': '+fmt(c.parsed.y,2)+'% CDI';}, afterBody:function(it){ var t=it[0].parsed.x; return ['', 'Acréscimo pelo IOF: +'+fmt((E.pI(t)-E.p0(t))*100,2)+' p.p.', 'Margem da taxa ofertada: '+sgn(x-E.pI(t),fmt(Math.abs(x-E.pI(t))*100,2))+' p.p.'];}}},
+      regions:{ranges:rr, vlines:[{x:T,color:COL.axis,label:'Prazo selecionado'}], notes:[{x:mn.t,y:mn.p*100,text:'Mínimo '+fmt(mn.p*100,2)+'% · '+fmt(mn.t,2)+'a', dy:22, color:COL.navy}]}},
+      x:{min:1,max:30,ticks:{stepSize:1, callback:function(v){return v%5===0||v===1?v:'';}}}, y:{min:ymin,max:yTop,ticks:{callback:pctTick}}})});
+  var nt=['Curva em U: mínimo de <b>'+cdiP(mn.p)+'</b> em <b>'+fmt(mn.t,2)+' anos</b>.'];
+  if(crX.length) nt.push('Prazos de equilíbrio com a taxa ofertada de '+fmt(S.pex,1)+'%: '+crX.map(function(c){return '<b>'+fmt(c.t,2)+'a</b>';}).join(' e ')+'.');
+  nt.push('Degrau em 1,97 ano: alíquota de IR do CDB passa de 17,5% para 15%.');
+  document.getElementById('eqNote').innerHTML=nt.join(' ');
+
+  var dl=[], lab=[]; for(var y=1;y<=30;y++){ lab.push(y); dl.push((E.pI(y)-E.p0(y))*100); }
+  makeChart('chDelta',{type:'bar', data:{labels:lab, datasets:[{label:'Acréscimo', data:dl, backgroundColor:lab.map(function(y){return y===T?COL.navy:COL.s1;}), borderRadius:{topLeft:3,topRight:3}, borderSkipped:'bottom', barPercentage:.78, categoryPercentage:.9}]},
+    options:{responsive:true,maintainAspectRatio:false, scales:{x:{grid:{display:false},title:{display:true,text:'Prazo (anos)'},ticks:{maxRotation:0}}, y:{grid:{color:COL.grid},border:{display:false},title:{display:true,text:'p.p. do CDI'}}},
+      plugins:{tooltip:{callbacks:{title:function(it){return yrs(+it[0].label);}, label:function(c){return ' Acréscimo: +'+fmt(c.parsed.y,2)+' p.p. do CDI';}}}}}});
+
+  var ntb='<thead><tr><th>Ponto</th><th class="n">Prazo</th><th class="n">% CDI</th></tr></thead><tbody>';
+  function nrow(l,t,v){ ntb+='<tr><td class="lbl">'+l+'</td><td class="n">'+fmt(t,2)+'a</td><td class="n">'+fmt(v,2)+'%</td></tr>'; }
+  nrow('Mínimo da curva com IOF', mn.t, mn.p*100);
+  nrow('Indiferença com IOF · 1 ano', 1, E.pI(1)*100);
+  nrow('Indiferença sem IOF · 1 ano', 1, E.p0(1)*100);
+  crX.forEach(function(c){ nrow('Equilíbrio com taxa ofertada', c.t, S.pex); });
+  crC.forEach(function(c){ nrow(c.dir==='down'?'Indiferença cai abaixo do CDB':'Indiferença volta acima do CDB', c.t, E.pc*100); });
+  crossings(function(t){return E.p0(t);},1).forEach(function(c){ nrow('Sem IOF cruza 100% do CDI', c.t, 100); });
+  nrow('Indiferença com IOF · 30 anos', 30, E.pI(30)*100);
+  document.getElementById('notable').innerHTML=ntb+'</tbody>';
+
+  var iofL=fmt(S.iof,1)+'%';
+  document.getElementById('cmpTitle').textContent='Comparativo lado a lado · indiferença sem IOF × com IOF de '+iofL;
+  document.getElementById('cmpCap').textContent='Taxas que igualam o CDB a '+fmt(S.pcdb,1)+'% do CDI, por prazo; a alíquota de IOF segue o controle. Saldos para R$ 10.000 à taxa sem IOF: o diferencial em reais é o IOF pago mais o rendimento que ele deixou de gerar. Linha sombreada: prazo selecionado; borda dourada: menor taxa com IOF.';
+  var hd=['Prazo (anos)','IR CDB','Sem IOF (% CDI)','Com IOF '+iofL+' (% CDI)','Diferencial (p.p. CDI)','Diferencial (bps a.a.)','IOF pago (R$)','Saldo sem IOF (R$)','Saldo com IOF (R$)','Diferencial (R$)'];
+  var h='<thead><tr>'+hd.map(function(z,ix){return '<th'+(ix?' class="n"':'')+'>'+z+'</th>';}).join('')+'</tr></thead><tbody>', rows=[], mi=1, mv=Infinity;
+  for(y=1;y<=30;y++){ var v=E.pI(y); if(v<mv){mv=v;mi=y;} }
+  for(y=1;y<=30;y++){
+    var a=E.p0(y), b=E.pI(y), dpp=(b-a)*100, db=(E.ac(b)-E.ac(a))*1e4, iofR=W*E.i/(1+E.i), s0=W*E.G(a,y), s1=W/(1+E.i)*E.G(a,y), dR=s1-s0;
+    rows.push([y,(E.ir(y)*100).toFixed(1),(a*100).toFixed(2),(b*100).toFixed(2),dpp.toFixed(2),db.toFixed(1),iofR.toFixed(2),s0.toFixed(2),s1.toFixed(2),dR.toFixed(2)]);
+    h+='<tr class="'+(y===T?'sel ':'')+(y===mi?'min':'')+'"><td>'+y+'</td><td class="n">'+fmt(E.ir(y)*100,1)+'%</td><td class="n">'+fmt(a*100,2)+'%</td><td class="n" style="font-weight:600">'+fmt(b*100,2)+'%</td><td class="n neg">+'+fmt(dpp,2)+'</td><td class="n neg">+'+fmt(db,0)+'</td><td class="n">'+brl(iofR)+'</td><td class="n">'+brl(s0)+'</td><td class="n">'+brl(s1)+'</td><td class="n neg">'+brl(dR)+'</td></tr>';
+  }
+  document.getElementById('tblCmp').innerHTML=h+'</tbody>';
+  lastCSV.tblCmp={name:'comparativo_sem_vs_com_iof.csv', head:hd, rows:rows};
+
+  /* ===== TAB 2 ===== */
+  renderHeatmap();
+  var selicSc=[5,7,10,13.75,17,20], dsS=[], lg='';
+  selicSc.forEach(function(s,ix){ var Es=mk(s,S.spread,S.pcdb,S.iof); dsS.push(line('Selic '+fmt(s,2)+'%', curve(function(t){return Es.pI(t)*100;},0.1), SERIES6[ix])); lg+='<span><i style="border-color:'+SERIES6[ix]+'"></i>Selic '+fmt(s,s%1?2:0)+'%</span>'; });
+  dsS.push(hline('CDB', E.pc*100, COL.ref, {borderDash:[5,4], borderWidth:1.25}));
+  document.getElementById('lgSelic').innerHTML=lg+'<span><i class="dash" style="border-color:'+COL.ref+'"></i>CDB de referência</span>';
+  var tipT={title:function(it){return 'Prazo '+yrs(it[0].parsed.x);}, label:function(c){return ' '+c.dataset.label+': '+fmt(c.parsed.y,2)+'% CDI';}};
+  makeChart('chSelic',{type:'line', data:{datasets:dsS}, options:linOpts('% do CDI','Prazo (anos)',{plugins:{tooltip:{filter:function(it){return it.parsed.y!=null;},callbacks:tipT}}, x:{min:1,max:30,ticks:{stepSize:5}}, y:{max:Math.min(200,Math.max(140,E.pc*100+10)), ticks:{callback:pctTick}}})});
+  var iofSc=[0,1,2.5,5,7.5,10], dsI=[], lg2='', ih=['Alíquota IOF','1 ano','2 anos','3 anos','5 anos','10 anos','20 anos','30 anos','Mínimo (% CDI)','Prazo do mínimo (anos)'], irows=[];
+  iofSc.forEach(function(r,ix){ dsI.push(line('IOF '+fmt(r,1)+'%', curve(function(t){return E.pI(t,r/100)*100;},0.1), SERIES6[ix])); lg2+='<span><i style="border-color:'+SERIES6[ix]+'"></i>'+fmt(r,1)+'%</span>';
+    var m=E.min(r/100); irows.push([fmt(r,1)+'%'].concat([1,2,3,5,10,20,30].map(function(t){return (E.pI(t,r/100)*100).toFixed(2);})).concat([(m.p*100).toFixed(2), m.t.toFixed(2)])); });
+  dsI.push(hline('CDB', E.pc*100, COL.ref, {borderDash:[5,4], borderWidth:1.25}));
+  document.getElementById('lgIof').innerHTML=lg2+'<span><i class="dash" style="border-color:'+COL.ref+'"></i>CDB de referência</span>';
+  makeChart('chIof',{type:'line', data:{datasets:dsI}, options:linOpts('% do CDI','Prazo (anos)',{plugins:{tooltip:{filter:function(it){return it.parsed.y!=null;},callbacks:tipT}}, x:{min:1,max:30,ticks:{stepSize:5}}, y:{max:Math.min(200,Math.max(140,Math.min(160,Math.ceil((E.pI(1,0.1)*100+5)/10)*10))), ticks:{callback:pctTick}}})});
+  var th='<thead><tr>'+ih.map(function(z,ix){return '<th'+(ix?' class="n"':'')+'>'+z+'</th>';}).join('')+'</tr></thead><tbody>';
+  irows.forEach(function(r){ th+='<tr'+(r[0]===fmt(S.iof,1)+'%'?' class="sel"':'')+'>'+r.map(function(c,ix){ if(ix===0) return '<td class="lbl">'+c+'</td>'; var vv=+c; var cls=ix<=8?(vv<=E.pc*100?'pos':'neg'):''; return '<td class="n '+cls+'">'+fmt(vv,2)+(ix<=8?'%':'')+'</td>';}).join('')+'</tr>'; });
+  document.getElementById('tblIof').innerHTML=th+'</tbody>';
+  lastCSV.tblIof={name:'sensibilidade_iof.csv', head:ih, rows:irows};
+
+  /* ===== TAB 3 ===== */
+  var Gc=E.G(E.pc,T), Gx=E.G(x,T), i=E.i;
+  var cdbNet=W*(1+(Gc-1)*(1-irT)), x0=W*Gx, xI=W*Gx/(1+i);
+  var ann=function(v){return Math.pow(v/W,1/T)-1;};
+  var cdiEq=function(v){ return (Math.pow(v/W,1/(252*T))-1)/E.d; };
+  var inv=[
+    {n:'CDB '+fmt(S.pcdb,1)+'% CDI', out:W, prin:W, iof:0, gross:W*Gc, ir:W*(Gc-1)*irT, net:cdbNet},
+    {n:'Isento sem IOF · '+fmt(S.pex,1)+'% CDI', out:W, prin:W, iof:0, gross:x0, ir:0, net:x0},
+    {n:'Isento com IOF · '+fmt(S.pex,1)+'% CDI', out:W, prin:W/(1+i), iof:W*i/(1+i), gross:xI, ir:0, net:xI}];
+  document.getElementById('invKpis').innerHTML=inv.map(function(o,ix){ var col=[COL.s2,COL.s3,COL.s1][ix]; var df=o.net-cdbNet;
+    return '<div class="card kpi" style="border-top:3px solid '+col+'"><div class="kpi-label">'+o.n+'</div><div class="kpi-value">'+brl(o.net)+'</div><div class="kpi-sub">Líquido '+pct(ann(o.net))+' a.a. · '+fmt(cdiEq(o.net)*100,1)+'% CDI líquido</div><div class="kpi-sub">'+(ix===0?'Referência':'<span class="'+(df>=0?'pos':'neg')+'">'+sgn(df,brl(Math.abs(df)))+' vs CDB</span>')+'</div></div>'; }).join('');
+  document.getElementById('invEvoCap').textContent='Valor líquido de resgate ao fim de cada período, para R$ 10.000. CDB líquido de IR na alíquota do respectivo prazo.';
+  var evC=[],ev0=[],evI=[], st2=T>15?1:0.5; for(var t=0;t<=T+1e-9;t+=st2){ evC.push({x:t,y: t===0?W: W*(1+(E.G(E.pc,t)-1)*(1-E.ir(t)))}); ev0.push({x:t,y:W*E.G(x,t)}); evI.push({x:t,y:W*E.G(x,t)/(1+i)}); }
+  var kfmt=function(v){return v>=1e6?fmt(v/1e6,1)+' mi':fmt(v/1e3,0)+' mil';};
+  makeChart('chEvo',{type:'line', data:{datasets:[line('CDB líquido', evC, COL.s2), line('Isento sem IOF', ev0, COL.s3), line('Isento com IOF', evI, COL.s1)]},
+    options:linOpts('R$','Anos',{plugins:{tooltip:{callbacks:{title:function(it){return 'Ano '+fmt(it[0].parsed.x,1);}, label:function(c){return ' '+c.dataset.label+': '+brl(c.parsed.y);}}}}, x:{min:0,max:T}, y:{ticks:{callback:kfmt}}})});
+  var g=Math.pow(Gc,1/T)-1, annTax=W*Math.pow(1+g*(1-irT),T);
+  var comp={def:-(cdbNet-annTax), lin:W*g*irT*T, cmp:W*Gc-annTax-W*g*irT*T, rate:W*(Gx-Gc), iof0:-W*i/(1+i), iofOpp:-W*i/(1+i)*(Gx-1)};
+  var steps=[['CDB líquido',cdbNet,'total'],['Diferimento tributário do CDB',comp.def],['Benefício da isenção',comp.lin],['Capitalização composta',comp.cmp],['Diferencial de taxa ofertada',comp.rate],['Custo inicial do IOF',comp.iof0],['Custo de oportunidade do IOF',comp.iofOpp],['Isento com IOF líquido',xI,'total']];
+  var acc=0, wfData=[], wfCol=[], wfLab=[];
+  steps.forEach(function(s){ wfLab.push(s[0]); if(s[2]==='total'){ wfData.push([0,s[1]]); wfCol.push(COL.navy); acc=s[1]; } else { wfData.push([acc,acc+s[1]]); wfCol.push(s[1]>=0?COL.good:COL.bad); acc+=s[1]; } });
+  var inner=wfData.slice(1,-1).reduce(function(m,d){return m.concat(d);},[]).concat([cdbNet,xI]);
+  var lo=Math.min.apply(null,inner), hiV=Math.max.apply(null,inner), pad=(hiV-lo)*0.25, ymn=Math.max(0,lo-pad), stp=Math.pow(10,Math.floor(Math.log10(Math.max(1,hiV-ymn))));
+  makeChart('chWf',{type:'bar', data:{labels:wfLab, datasets:[{data:wfData, backgroundColor:wfCol, borderRadius:2, borderSkipped:false, barPercentage:.7}]},
+    options:{responsive:true,maintainAspectRatio:false, scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:false,font:{size:10},callback:function(v){ var s=this.getLabelForValue(v); return s.split(' ').reduce(function(a2,w2){ var l=a2[a2.length-1]; if((l+' '+w2).trim().length>14) a2.push(w2); else a2[a2.length-1]=(l+' '+w2).trim(); return a2;},['']);}}},
+      y:{min:Math.floor(ymn/stp)*stp, grid:{color:COL.grid}, border:{display:false}, ticks:{callback:function(v){return 'R$ '+fmt(v,0);}}}},
+      plugins:{tooltip:{callbacks:{label:function(c){ var d=c.raw; var tot=(c.dataIndex===0||c.dataIndex===wfData.length-1); return tot?' Saldo: '+brl(d[1]):' Efeito: '+sgn(d[1]-d[0],brl(Math.abs(d[1]-d[0])))+' · acumulado '+brl(d[1]);}}}}}});
+  document.getElementById('wfCap').textContent='Em R$, prazo de '+yrs(T)+', desembolso de R$ 10.000. Verde favorece o título isento; vermelho favorece o CDB.';
+  var ivh=['Métrica','CDB','Isento sem IOF','Isento com IOF'], ivr=[
+    ['Desembolso do investidor (R$)'].concat(inv.map(function(o){return o.out.toFixed(2);})),
+    ['Principal aplicado (R$)'].concat(inv.map(function(o){return o.prin.toFixed(2);})),
+    ['IOF pago na aquisição (R$)'].concat(inv.map(function(o){return o.iof.toFixed(2);})),
+    ['Saldo bruto no vencimento (R$)'].concat(inv.map(function(o){return o.gross.toFixed(2);})),
+    ['Rentabilidade bruta acumulada (%)'].concat(inv.map(function(o){return ((o.gross/o.out-1)*100).toFixed(2);})),
+    ['IR incidente (R$)'].concat(inv.map(function(o){return o.ir.toFixed(2);})),
+    ['Saldo líquido no vencimento (R$)'].concat(inv.map(function(o){return o.net.toFixed(2);})),
+    ['Rentabilidade líquida anualizada (% a.a.)'].concat(inv.map(function(o){return (ann(o.net)*100).toFixed(3);})),
+    ['Equivalente líquido (% CDI)'].concat(inv.map(function(o){return (cdiEq(o.net)*100).toFixed(2);})),
+    ['Diferença vs CDB (R$)'].concat(inv.map(function(o){return (o.net-cdbNet).toFixed(2);}))];
+  var ivt='<thead><tr>'+ivh.map(function(z,ix){return '<th'+(ix?' class="n"':'')+'>'+z+'</th>';}).join('')+'</tr></thead><tbody>';
+  ivr.forEach(function(r,ri){ ivt+='<tr><td class="lbl">'+r[0]+'</td>'+r.slice(1).map(function(c){ var vv=+c, isR=/R\$/.test(r[0]); var s=isR?brl(vv):fmt(vv,ri===7?3:2)+'%'; var cls=ri===9&&Math.abs(vv)>0.004?(vv>0?'pos':'neg'):''; if(ri===9&&vv>0.004) s='+'+s; return '<td class="n '+cls+'"'+(ri===6?' style="font-weight:600"':'')+'>'+s+'</td>';}).join('')+'</tr>'; });
+  document.getElementById('tblInv').innerHTML=ivt+'</tbody>';
+  lastCSV.tblInv={name:'investidor.csv', head:ivh, rows:ivr};
+  document.getElementById('wfNote').innerHTML='Diferimento '+brl(comp.def)+' · isenção (linear) +'+brl(comp.lin)+' · capitalização +'+brl(comp.cmp)+' · taxa '+sgn(comp.rate,brl(Math.abs(comp.rate)))+' · IOF inicial '+brl(comp.iof0)+' · oportunidade do IOF '+brl(comp.iofOpp)+'. Soma = '+sgn(xI-cdbNet,brl(Math.abs(xI-cdbNet)))+' (exata).';
+
+  /* ===== TAB 4 ===== */
+  var V=mk(13.75,10,110,5), exp=[[1,91.83,129.97],[2,95.34,114.41],[3,96.18,108.89],[5,97.68,105.31],[7,98.98,104.42],[10,100.60,104.41],[20,104.06,105.97]];
+  var vt='<thead><tr><th>Prazo</th><th class="n">IR</th><th class="n">Sem IOF</th><th class="n">Esperado</th><th class="n">Com IOF</th><th class="n">Esperado</th><th class="n">Status</th></tr></thead><tbody>';
+  exp.forEach(function(r){ var a=V.p0(r[0])*100, b=V.pI(r[0])*100, ok=Math.abs(a-r[1])<0.006&&Math.abs(b-r[2])<0.006;
+    vt+='<tr><td>'+r[0]+'a</td><td class="n">'+fmt(V.ir(r[0])*100,1)+'%</td><td class="n">'+fmt(a,2)+'%</td><td class="n">'+fmt(r[1],2)+'%</td><td class="n">'+fmt(b,2)+'%</td><td class="n">'+fmt(r[2],2)+'%</td><td class="n '+(ok?'ok':'ko')+'">'+(ok?'OK':'Divergente')+'</td></tr>'; });
+  document.getElementById('tblVal').innerHTML=vt+'</tbody>';
+  var vm=V.min(); document.getElementById('valMin').innerHTML='Mínimo da curva com IOF: <b>'+fmt(vm.t,2)+' anos a '+fmt(vm.p*100,2)+'% do CDI</b> (esperado ≈ 8,36 anos a 104,32%) — <span class="'+(Math.abs(vm.t-8.36)<0.02&&Math.abs(vm.p*100-104.32)<0.01?'ok">OK':'ko">Divergente')+'</span>.';
+}
+
+/* ---------- heatmap ---------- */
+var HM_T=[1,2,3,4,5,7,10,15,20,25,30];
+function renderHeatmap(){
+  var selics=[]; for(var s=20;s>=5;s--) selics.push(s);
+  var x=S.pex/100, vals=[], all=[];
+  selics.forEach(function(sv){ var Es=mk(sv,S.spread,S.pcdb,S.iof), row=[];
+    HM_T.forEach(function(t){ var pI=Es.pI(t), p0=Es.p0(t), v = hmMetric==='pIOF' ? pI*100 : hmMetric==='dp' ? (pI-p0)*100 : (x-pI)*100;
+      row.push({v:v,pI:pI*100,p0:p0*100,s:sv,t:t}); all.push(v); });
+    vals.push(row); });
+  var cap={pIOF:'Taxa de indiferença do título isento com IOF (% do CDI). Tons mais escuros indicam taxa maior.', dp:'Acréscimo exigido pelo IOF (p.p. do CDI). Tons mais escuros indicam penalização maior.', mg:'Taxa ofertada de '+fmt(S.pex,1)+'% menos a taxa de indiferença com IOF (p.p. do CDI). Verde: isento com IOF supera o CDB.'};
+  document.getElementById('hmCap').textContent=cap[hmMetric]+' CDB a '+fmt(S.pcdb,1)+'% do CDI, IOF de '+fmt(S.iof,1)+'%.';
+  var div=hmMetric==='mg', lo=Math.min.apply(null,all), hi=Math.max.apply(null,all);
+  var top = hmMetric==='pIOF' ? Math.min(hi,150) : Math.min(hi,40);
+  var M = div ? Math.max(1, Math.min(30, Math.max(Math.abs(lo),Math.abs(hi)))) : 0;
+  function color(v){
+    if(div){ if(Math.abs(v)<0.05) return ['#F2F3F5','#3A4A63']; var a=Math.min(1,Math.abs(v)/M), base=v>0?[46,125,79]:[179,38,30]; return ['rgba('+base.join(',')+','+(0.08+0.72*a).toFixed(3)+')', a>0.55?'#fff':'#1A2433']; }
+    var a2=Math.max(0,Math.min(1,(v-lo)/((top-lo)||1))), c0=[238,242,248], c1=[11,31,58];
+    return ['rgb('+c0.map(function(z,ix){return Math.round(z+(c1[ix]-z)*a2);}).join(',')+')', a2>0.5?'#fff':'#1A2433'];
+  }
+  var h='<thead><tr><th class="rh">Selic \\ Prazo</th>'+HM_T.map(function(t){return '<th>'+t+'a</th>';}).join('')+'</tr></thead><tbody>';
+  vals.forEach(function(row,ri){ var sv=selics[ri]; h+='<tr class="'+(Math.abs(sv-S.selic)<0.5?'cur':'')+'"><th class="rh">'+sv+'%</th>'+row.map(function(c){ var cl=color(c.v); var txt=hmMetric==='pIOF'?fmt(c.v,1)+'%':hmMetric==='dp'?'+'+fmt(c.v,1):sgn(c.v,fmt(Math.abs(c.v),1));
+      return '<td style="background:'+cl[0]+';color:'+cl[1]+'" data-s="'+c.s+'" data-t="'+c.t+'" data-pi="'+c.pI+'" data-p0="'+c.p0+'">'+txt+'</td>'; }).join('')+'</tr>'; });
+  document.getElementById('hm').innerHTML=h+'</tbody>';
+  var leg=document.getElementById('hmLegend');
+  if(div) leg.innerHTML='<span>CDB supera</span><span class="ramp" style="background:linear-gradient(90deg,rgba(179,38,30,.8),#F2F3F5,rgba(46,125,79,.8))"></span><span>Isento com IOF supera</span><span style="margin-left:8px">Escala ±'+fmt(M,0)+' p.p.</span>';
+  else leg.innerHTML='<span>'+fmt(lo,1)+'</span><span class="ramp" style="background:linear-gradient(90deg,#EEF2F8,#0B1F3A)"></span><span>'+fmt(top,1)+(hi>top?'+':'')+'</span><span style="margin-left:8px">'+(hmMetric==='pIOF'?'% do CDI':'p.p. do CDI')+'</span>';
+  lastCSV.hm={name:'sensibilidade_'+hmMetric+'.csv', head:['Selic (%)'].concat(HM_T.map(function(t){return t+'a';})), rows:vals.map(function(r,ri){return [selics[ri]].concat(r.map(function(c){return c.v.toFixed(2);}));})};
+}
+var tip=document.getElementById('hmTip');
+document.getElementById('hm').addEventListener('mousemove',function(e){ var td=e.target.closest('td'); if(!td){tip.style.display='none';return;} var d=td.dataset, x=S.pex;
+  tip.innerHTML='<b>Selic '+d.s+'% · '+d.t+(d.t==='1'?' ano':' anos')+'</b><br>Indiferença com IOF: '+fmt(+d.pi,2)+'% CDI<br>Indiferença sem IOF: '+fmt(+d.p0,2)+'% CDI<br>Acréscimo: +'+fmt(d.pi-d.p0,2)+' p.p.<br>Margem da taxa ofertada: '+sgn(x-d.pi,fmt(Math.abs(x-d.pi),2))+' p.p.';
+  tip.style.display='block'; var px=e.clientX+14, py=e.clientY+14; if(px+220>window.innerWidth) px=e.clientX-230; tip.style.left=px+'px'; tip.style.top=py+'px'; });
+document.getElementById('hm').addEventListener('mouseleave',function(){tip.style.display='none';});
+
+/* ---------- CSV ---------- */
+function toCSV(o){ function q(v){ var s=String(v); if(/^-?\d+(\.\d+)?$/.test(s)) s=s.replace('.',','); return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  return '﻿'+[o.head].concat(o.rows).map(function(r){return r.map(q).join(';');}).join('\r\n'); }
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-csv]'); if(!b) return; var o=lastCSV[b.dataset.csv]; if(!o) return;
+  var blob=new Blob([toCSV(o)],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=o.name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500); });
+
+/* ---------- wiring ---------- */
+buildCtrls(document.getElementById('ctrlGrid'), CTRLS);
+document.querySelectorAll('.sc').forEach(function(b){ b.addEventListener('click',function(){ S.selic=+b.dataset.selic; syncCtrls(); render(); }); });
+document.getElementById('btnReset').addEventListener('click',function(){ S=JSON.parse(JSON.stringify(DEF)); syncCtrls(); render(); });
+document.getElementById('btnPrint').addEventListener('click',function(){ window.print(); });
+document.getElementById('btnToggle').addEventListener('click',function(){ var c=document.getElementById('controls'); c.classList.toggle('collapsed'); this.textContent=c.classList.contains('collapsed')?'Mostrar':'Ocultar'; });
+document.querySelectorAll('#hmSeg button').forEach(function(b){ b.addEventListener('click',function(){ hmMetric=b.dataset.m; document.querySelectorAll('#hmSeg button').forEach(function(z){z.classList.toggle('active',z===b);}); renderHeatmap(); }); });
+document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('#tabs button').forEach(function(z){z.classList.toggle('active',z===b);}); document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id===b.dataset.tab);}); Object.keys(charts).forEach(function(k){ charts[k].resize(); }); try{ history.replaceState(null,'','#'+b.dataset.tab);}catch(err){} }); });
+if(location.hash){ var tb=document.querySelector('#tabs button[data-tab="'+location.hash.slice(1)+'"]'); if(tb) tb.click(); }
+window.addEventListener('beforeprint',function(){ Object.keys(charts).forEach(function(k){ charts[k].resize(); }); });
+syncCtrls(); render();
+if(!window.Chart){ document.querySelectorAll('canvas').forEach(function(c){ c.parentNode.innerHTML='<div style="padding:24px;color:#6B7689;font-size:12px">Biblioteca de gráficos indisponível (sem conexão). Tabelas e indicadores permanecem funcionais.</div>'; }); }
+})();
+</script>
+</body>
+</html>
